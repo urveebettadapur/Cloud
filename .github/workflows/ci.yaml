@@ -1,8 +1,3 @@
-cat << 'EOF' > requirements.txt
-flask
-pytest
-EOF
-
 cat << 'EOF' > .github/workflows/ci.yaml
 name: CI
 on:
@@ -15,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Clone repository
-        run: git clone --depth 1 https://github.com{{ github.repository }}.git .
+        run: git clone --depth 1 https://github.com .
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -30,7 +25,6 @@ jobs:
       - run: echo "Deploying build ${{ github.sha }}"
 EOF
 
-rm -f ci.yaml
-git add .github/workflows/ci.yaml requirements.txt
-git commit -m "Run build-test and deploy pipeline"
+git add .github/workflows/ci.yaml
+git commit -m "Fix YAML syntax on line 7"
 git push
