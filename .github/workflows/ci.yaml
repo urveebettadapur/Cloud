@@ -1,22 +1,36 @@
+cat << 'EOF' > requirements.txt
+flask
+pytest
+EOF
+
+cat << 'EOF' > .github/workflows/ci.yaml
 name: CI
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: main
+      - name: Clone repository
+        run: git clone --depth 1 https://github.com{{ github.repository }}.git .
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest
-  # deploy:
-  #   needs: build-test
-  #   if: github.ref == 'refs/heads/main'
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - run: echo "Deploying build ${{ github.sha }}"
+
+  deploy:
+    needs: build-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying build ${{ github.sha }}"
+EOF
+
+rm -f ci.yaml
+git add .github/workflows/ci.yaml requirements.txt
+git commit -m "Run build-test and deploy pipeline"
+git push
